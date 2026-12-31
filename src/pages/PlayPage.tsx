@@ -208,12 +208,14 @@ export const PlayPage: React.FC<PlayPageProps> = ({
       setPremove(null);
 
       if (result === 'win') {
-        sound.victory();
+        if (reason === 'Checkmate') sound.checkmate();
+        else sound.victory();
         setBotMood('defeated');
         setBotMessage(randomFrom(bot.quotes.lose));
         onCelebrate(`VICTORY vs ${bot.name}! +60 XP`);
       } else if (result === 'loss') {
-        sound.defeat();
+        if (reason === 'Checkmate') sound.checkmate();
+        else sound.defeat();
         setBotMood('victory');
         setBotMessage(randomFrom(bot.quotes.win));
       } else {
@@ -249,7 +251,8 @@ export const PlayPage: React.FC<PlayPageProps> = ({
       if (turn === 'w') {
         setWhiteTime((t) => {
           const next = t - 0.1;
-          if (t > 10 && next <= 10 && playerColor === 'w') sound.tick();
+          if (t > 10 && next <= 10 && playerColor === 'w') sound.tick(next <= 5);
+          if (Math.ceil(t) !== Math.ceil(next) && next <= 5 && next > 0 && playerColor === 'w') sound.tick(true);
           if (next <= 0) {
             finishGame(playerColor === 'w' ? 'loss' : 'win', 'Time out');
             return 0;
@@ -259,7 +262,8 @@ export const PlayPage: React.FC<PlayPageProps> = ({
       } else {
         setBlackTime((t) => {
           const next = t - 0.1;
-          if (t > 10 && next <= 10 && playerColor === 'b') sound.tick();
+          if (t > 10 && next <= 10 && playerColor === 'b') sound.tick(next <= 5);
+          if (Math.ceil(t) !== Math.ceil(next) && next <= 5 && next > 0 && playerColor === 'b') sound.tick(true);
           if (next <= 0) {
             finishGame(playerColor === 'b' ? 'loss' : 'win', 'Time out');
             return 0;
@@ -359,6 +363,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({
           setBotMood('smug');
           setBotMessage(randomFrom(bot.quotes.blunder));
         } else if (cls.classification === 'great' || cls.classification === 'best') {
+          if (cls.classification === 'great') sound.great();
           setBotMood('shocked');
           setBotMessage(randomFrom(bot.quotes.goodMove));
         }
@@ -473,7 +478,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({
         sound.castle();
         setBotMood('idle');
       } else {
-        sound.move();
+        sound.move(true);
         setBotMood('idle');
       }
 
@@ -741,6 +746,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({
               showCoordinates={stats.settings.showCoordinates}
               showLegalDots={stats.settings.showLegalDots}
               autoQueen={stats.settings.autoQueen}
+              editFx={stats.settings.editFx}
               playerColor={passAndPlay ? 'both' : playerColor}
               allowPremoves={!passAndPlay && stats.settings.allowPremoves}
               premove={premove}

@@ -10,6 +10,15 @@
 
 ## ✨ Features
 
+### 🌐 Database-Free Online Multiplayer (P2P WebRTC!)
+- **Play friends directly browser-to-browser** with zero database, zero backend, and zero sign-up!
+- Powered by **PeerJS WebRTC DataChannels** across the internet + instant **BroadcastChannel** detection for side-by-side browser tabs.
+- Shareable 5-character room codes & invite links (`#/online?room=K7X2M`), synced speed-chess clocks, premoves, color choice, draw/resign/rematch, latency indicator, floating **emoji reactions**, and live chat.
+
+### 🔊 Studio Web Audio Sound Packs & Viral Chess-Edit FX
+- Dynamic **Web Audio API** synthesizer with master compression, velocity jitter, layered woody piece thocks, deep **808 sub-bass drops**, diamond shimmer chords on **`!!` Brilliant** moves, vinyl bass dips on blunders, urgent countdown ticks, and cinematic **Checkmate** impacts.
+- Switch between **Edit**, **Wood**, and **Arcade Pop** sound packs + toggle **FX MAX / OFF** (shockwave rings, punch-in zooms, screen flashes, radial diamond bursts, and kinetic **`BRILLIANT!!` / `CHECKMATE!`** stamps!).
+
 ### 🎮 Full Games vs 7 Expressive Cartoon Bots + Speed Arena
 - **7 Distinct Bot Personalities (450 → 2050):** Pip (Chick), Bramble (Early Queen Goblin), Barnaby (London Badger), Foxy (Gambit Trickster), Blaze (All-Out Attacking Dragon), Nova (Blitz Cyber-Ace), and Grandma Vera (Owl GM).
 - **Speed Chess Time Controls:** `1+0`, `1+1`, `2+1`, `3+0`, `3+2`, `5+0`, `10+0`, and `Untimed` coaching mode — complete with **premoves**, low-clock alarm ticks, and **Pass & Play**.

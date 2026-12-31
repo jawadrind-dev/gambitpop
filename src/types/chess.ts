@@ -1,12 +1,15 @@
 export type RouteId =
   | 'home'
   | 'play'
+  | 'online'
   | 'openings'
   | 'brilliancies'
   | 'tactics'
   | 'vision'
   | 'lessons'
   | 'review';
+
+export type SoundPackId = 'edit' | 'wood' | 'arcade';
 
 export type BoardThemeId =
   | 'tournament'
@@ -289,6 +292,8 @@ export interface UserStats {
     pieceStyle: PieceStyleId;
     lightMode: boolean;
     soundEnabled: boolean;
+    soundPack: SoundPackId;
+    editFx: boolean;
     showCoordinates: boolean;
     allowPremoves: boolean;
     showLegalDots: boolean;

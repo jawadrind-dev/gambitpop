@@ -59,6 +59,8 @@ const DEFAULT_STATS: UserStats = {
     pieceStyle: 'toon',
     lightMode: false,
     soundEnabled: true,
+    soundPack: 'edit',
+    editFx: true,
     showCoordinates: true,
     allowPremoves: true,
     showLegalDots: true,
@@ -103,8 +105,9 @@ export function useStore() {
 
   useEffect(() => {
     sound.setEnabled(stats.settings.soundEnabled);
+    sound.setPack(stats.settings.soundPack || 'edit');
     document.documentElement.classList.toggle('theme-light', stats.settings.lightMode);
-  }, [stats.settings.soundEnabled, stats.settings.lightMode]);
+  }, [stats.settings.soundEnabled, stats.settings.soundPack, stats.settings.lightMode]);
 
   const addXp = useCallback((amount: number) => {
     setStats((prev) => {

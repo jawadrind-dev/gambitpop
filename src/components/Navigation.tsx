@@ -8,13 +8,15 @@ import {
   Home,
   LineChart,
   Moon,
+  Radio,
   Sparkles,
   Sun,
   Swords,
   Volume2,
   VolumeX,
+  Zap,
 } from 'lucide-react';
-import type { RouteId, UserStats } from '../types/chess';
+import type { RouteId, SoundPackId, UserStats } from '../types/chess';
 import { calcLevel } from '../store/useStore';
 
 interface NavProps {
@@ -22,13 +24,16 @@ interface NavProps {
   onSelect: (r: RouteId) => void;
   stats: UserStats;
   onToggleSound: () => void;
+  onCycleSoundPack: () => void;
+  onToggleEditFx: () => void;
   onToggleLight: () => void;
 }
 
 const NAV_ITEMS: { id: RouteId; label: string; short: string; icon: React.ReactNode; accent: string }[] = [
   { id: 'home', label: 'Home', short: 'Home', icon: <Home size={20} />, accent: '#81b64c' },
-  { id: 'play', label: 'Play Bots', short: 'Play', icon: <Swords size={20} />, accent: '#81b64c' },
-  { id: 'openings', label: 'Openings', short: 'Openings', icon: <BookOpen size={20} />, accent: '#a76dff' },
+  { id: 'play', label: 'Play Bots', short: 'Bots', icon: <Swords size={20} />, accent: '#81b64c' },
+  { id: 'online', label: 'Online P2P', short: 'Online', icon: <Radio size={20} />, accent: '#26c6da' },
+  { id: 'openings', label: 'Openings', short: 'Open', icon: <BookOpen size={20} />, accent: '#a76dff' },
   { id: 'brilliancies', label: 'Brilliancies', short: 'Games', icon: <Sparkles size={20} />, accent: '#26c6da' },
   { id: 'tactics', label: 'Calc & Tactics', short: 'Tactics', icon: <Brain size={20} />, accent: '#ffaa2b' },
   { id: 'vision', label: 'Vision Gym', short: 'Vision', icon: <Eye size={20} />, accent: '#ff6aa8' },
@@ -36,11 +41,19 @@ const NAV_ITEMS: { id: RouteId; label: string; short: string; icon: React.ReactN
   { id: 'review', label: 'Game Review', short: 'Review', icon: <LineChart size={20} />, accent: '#f04b4b' },
 ];
 
+const PACK_LABEL: Record<SoundPackId, string> = {
+  edit: 'Edit',
+  wood: 'Wood',
+  arcade: 'Pop',
+};
+
 export const Navigation: React.FC<NavProps> = ({
   active,
   onSelect,
   stats,
   onToggleSound,
+  onCycleSoundPack,
+  onToggleEditFx,
   onToggleLight,
 }) => {
   const { level, currentXp, nextXp } = calcLevel(stats.xp);
@@ -138,21 +151,36 @@ export const Navigation: React.FC<NavProps> = ({
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-1.5">
             <button
               onClick={onToggleSound}
-              className="toon-btn toon-btn-surface flex-1 py-2 text-xs"
+              className="toon-btn toon-btn-surface py-1.5 text-[11px]"
               title="Toggle sound effects"
             >
-              {stats.settings.soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+              {stats.settings.soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
               <span>{stats.settings.soundEnabled ? 'SFX' : 'Muted'}</span>
             </button>
             <button
+              onClick={onCycleSoundPack}
+              className="toon-btn toon-btn-cyan py-1.5 text-[11px]"
+              title="Switch sound pack (Edit / Wood / Arcade Pop)"
+            >
+              <span>♪ {PACK_LABEL[stats.settings.soundPack || 'edit']}</span>
+            </button>
+            <button
+              onClick={onToggleEditFx}
+              className={`toon-btn py-1.5 text-[11px] ${stats.settings.editFx ? 'toon-btn-amber' : 'toon-btn-surface'}`}
+              title="Toggle Chess-Edit shockwaves & impact stamps"
+            >
+              <Zap size={13} fill={stats.settings.editFx ? 'currentColor' : 'none'} />
+              <span>FX {stats.settings.editFx ? 'MAX' : 'OFF'}</span>
+            </button>
+            <button
               onClick={onToggleLight}
-              className="toon-btn toon-btn-surface flex-1 py-2 text-xs"
+              className="toon-btn toon-btn-surface py-1.5 text-[11px]"
               title="Toggle dark / light theme"
             >
-              {stats.settings.lightMode ? <Moon size={16} /> : <Sun size={16} />}
+              {stats.settings.lightMode ? <Moon size={14} /> : <Sun size={14} />}
               <span>{stats.settings.lightMode ? 'Dark' : 'Light'}</span>
             </button>
           </div>

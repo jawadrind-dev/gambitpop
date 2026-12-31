@@ -170,6 +170,7 @@ export const BrillianciesPage: React.FC<BrillianciesPageProps> = ({
             themeId={stats.settings.boardTheme}
             pieceStyle={stats.settings.pieceStyle}
             showCoordinates={stats.settings.showCoordinates}
+            editFx={stats.settings.editFx}
             lastMove={lastMove}
             moveBadge={
               currentMove?.badge && lastMove

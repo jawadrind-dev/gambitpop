@@ -35,6 +35,9 @@ interface ChessBoardProps {
   arrowDrawMode?: boolean;
   arrowDrawColor?: ArrowColor;
   visibilityMode?: 'normal' | 'dim' | 'blind';
+  editFx?: boolean;
+  editStamp?: { text: string; color: string; key: number } | null;
+  floatingEmote?: { emoji: string; key: number } | null;
   shakeKey?: number;
   maxWidth?: number;
   onMove?: (from: string, to: string, promotion?: 'q' | 'r' | 'b' | 'n') => boolean | void;
@@ -69,6 +72,9 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   arrowDrawMode = false,
   arrowDrawColor = 'cyan',
   visibilityMode = 'normal',
+  editFx = true,
+  editStamp = null,
+  floatingEmote = null,
   shakeKey = 0,
   maxWidth,
   onMove,
@@ -127,6 +133,12 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   const arrowDragRef = useRef<{ from: string; to: string; color: ArrowColor } | null>(null);
   const [promoPending, setPromoPending] = useState<{ from: string; to: string; color: 'w' | 'b' } | null>(null);
   const [bursts, setBursts] = useState<BurstParticle[]>([]);
+  const [shockwaves, setShockwaves] = useState<Array<{ id: number; square: string; color: string }>>([]);
+  const [dropRings, setDropRings] = useState<Array<{ id: number; square: string }>>([]);
+  const [flash, setFlash] = useState<{ id: number; color: string } | null>(null);
+  const [autoStamp, setAutoStamp] = useState<{ id: number; text: string; color: string } | null>(null);
+  const [punchKey, setPunchKey] = useState(0);
+  const [hardShakeKey, setHardShakeKey] = useState(0);
   const [popSq, setPopSq] = useState<string | null>(null);
   const [shaking, setShaking] = useState(false);
 
@@ -142,27 +154,69 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     setPromoPending(null);
     if (lastMove) {
       setPopSq(lastMove.to);
+      if (editFx) {
+        const rid = Date.now() + Math.random();
+        setDropRings((prev) => [...prev.slice(-3), { id: rid, square: lastMove.to }]);
+        setTimeout(() => setDropRings((prev) => prev.filter((r) => r.id !== rid)), 460);
+      }
       const t = setTimeout(() => setPopSq(null), 240);
       return () => clearTimeout(t);
     }
-  }, [fen, lastMove]);
+  }, [fen, lastMove, editFx]);
 
   useEffect(() => {
-    if (shakeKey > 0) {
+    if (shakeKey > 0 && editFx) {
       setShaking(true);
       const t = setTimeout(() => setShaking(false), 300);
       return () => clearTimeout(t);
     }
-  }, [shakeKey]);
+  }, [shakeKey, editFx]);
+
+  // Viral Chess-Edit impulse on Checkmate / Brilliant / Great / Blunder!
+  useEffect(() => {
+    if (!editFx || !game) return;
+    if (game.isCheckmate()) {
+      const id = Date.now();
+      setHardShakeKey(id);
+      setFlash({ id, color: 'rgba(255, 212, 59, 0.55)' });
+      setAutoStamp({ id, text: 'CHECKMATE!', color: '#ffd43b' });
+      setTimeout(() => setFlash((f) => (f?.id === id ? null : f)), 480);
+      setTimeout(() => setAutoStamp((s) => (s?.id === id ? null : s)), 1050);
+    }
+  }, [fen, editFx, game]);
 
   useEffect(() => {
-    if (moveBadge?.type === 'brilliant') {
-      const id = Date.now();
+    if (!moveBadge) return;
+    if (moveBadge.type === 'brilliant') {
+      const id = Date.now() + Math.random();
       setBursts((prev) => [...prev, { id, square: moveBadge.square, color: '#26c6da' }]);
-      const t = setTimeout(() => setBursts((prev) => prev.filter((b) => b.id !== id)), 700);
+      if (editFx) {
+        setShockwaves((prev) => [...prev, { id, square: moveBadge.square, color: '#26c6da' }]);
+        setFlash({ id, color: 'rgba(38, 198, 218, 0.42)' });
+        setAutoStamp({ id, text: 'BRILLIANT!!', color: '#38effc' });
+        setPunchKey(id);
+        setTimeout(() => setShockwaves((prev) => prev.filter((s) => s.id !== id)), 720);
+        setTimeout(() => setFlash((f) => (f?.id === id ? null : f)), 420);
+        setTimeout(() => setAutoStamp((s) => (s?.id === id ? null : s)), 980);
+      }
+      const t = setTimeout(() => setBursts((prev) => prev.filter((b) => b.id !== id)), 760);
       return () => clearTimeout(t);
     }
-  }, [moveBadge]);
+    if (editFx && moveBadge.type === 'great') {
+      const id = Date.now() + Math.random();
+      setShockwaves((prev) => [...prev, { id, square: moveBadge.square, color: '#4ba3ff' }]);
+      setFlash({ id, color: 'rgba(75, 163, 255, 0.28)' });
+      setPunchKey(id);
+      setTimeout(() => setShockwaves((prev) => prev.filter((s) => s.id !== id)), 650);
+      setTimeout(() => setFlash((f) => (f?.id === id ? null : f)), 360);
+    } else if (editFx && moveBadge.type === 'blunder') {
+      const id = Date.now() + Math.random();
+      setFlash({ id, color: 'rgba(240, 75, 75, 0.34)' });
+      setShaking(true);
+      setTimeout(() => setFlash((f) => (f?.id === id ? null : f)), 360);
+      setTimeout(() => setShaking(false), 300);
+    }
+  }, [moveBadge, editFx]);
 
   const legalTargets = useMemo(() => {
     if (!selectedSq || !showLegalDots || !game) return new Map<string, boolean>();
@@ -463,9 +517,22 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   const badgeMeta = moveBadge ? BADGE_META[moveBadge.type] : null;
   const badgePos = moveBadge ? sqCenterPct(moveBadge.square) : null;
 
+  const activeStamp = editStamp
+    ? { id: editStamp.key, text: editStamp.text, color: editStamp.color }
+    : autoStamp;
+
+  const animClass = hardShakeKey
+    ? 'anim-edit-shake-hard'
+    : shaking
+    ? 'anim-shake'
+    : punchKey
+    ? 'anim-edit-punch'
+    : '';
+
   return (
     <div
-      className={`board-frame no-select aspect-square w-full ${shaking ? 'anim-shake' : ''}`}
+      key={hardShakeKey ? `hs-${hardShakeKey}` : punchKey ? `pk-${punchKey}` : 'base'}
+      className={`board-frame no-select aspect-square w-full ${animClass}`}
       style={{
         maxWidth: maxWidth ?? 560,
         borderColor: theme.frameAccent,
@@ -546,7 +613,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                 {/* Coordinates */}
                 {showCoordinates && fIdx === 0 && (
                   <span
-                    className="pointer-events-none absolute top-[4%] left-[6%] font-display font-bold leading-none text-[10px] sm:text-[11px]"
+                    className="pointer-events-none absolute top-[8%] left-[10%] font-display font-bold leading-none text-[10px] sm:text-[11px]"
                     style={{ color: isLight ? theme.coordLight : theme.coordDark }}
                   >
                     {rank}
@@ -554,7 +621,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                 )}
                 {showCoordinates && rIdx === 7 && (
                   <span
-                    className="pointer-events-none absolute bottom-[3%] right-[6%] font-display font-bold leading-none text-[10px] sm:text-[11px]"
+                    className="pointer-events-none absolute bottom-[6%] right-[10%] font-display font-bold leading-none text-[10px] sm:text-[11px]"
                     style={{ color: isLight ? theme.coordLight : theme.coordDark }}
                   >
                     {file}
@@ -573,24 +640,37 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                   </div>
                 )}
 
+                {/* Drop ripple ring */}
+                {dropRings
+                  .filter((r) => r.square === sq)
+                  .map((r) => (
+                    <span
+                      key={r.id}
+                      className="pointer-events-none absolute inset-[10%] rounded-full border-[3px] border-white/75"
+                      style={{ animation: 'gp-drop-ring 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
+                    />
+                  ))}
+
                 {/* Capture / Brilliant particle burst */}
                 {bursts
                   .filter((b) => b.square === sq)
                   .map((b) => (
-                    <div key={b.id} className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                      {Array.from({ length: 8 }).map((_, i) => {
-                        const ang = (Math.PI * 2 * i) / 8;
-                        const tx = `${Math.cos(ang) * 34}px`;
-                        const ty = `${Math.sin(ang) * 34}px`;
+                    <div key={b.id} className="pointer-events-none absolute inset-0 flex items-center justify-center z-20">
+                      {Array.from({ length: 12 }).map((_, i) => {
+                        const ang = (Math.PI * 2 * i) / 12;
+                        const dist = i % 2 === 0 ? 46 : 30;
+                        const tx = `${Math.cos(ang) * dist}px`;
+                        const ty = `${Math.sin(ang) * dist}px`;
                         return (
                           <span
                             key={i}
                             className="absolute h-2.5 w-2.5 rounded-full"
                             style={{
-                              backgroundColor: i % 2 === 0 ? b.color : '#ffffff',
+                              backgroundColor: i % 3 === 0 ? b.color : i % 3 === 1 ? '#ffffff' : '#ffd43b',
+                              boxShadow: `0 0 8px ${b.color}`,
                               ['--tx' as string]: tx,
                               ['--ty' as string]: ty,
-                              animation: 'gp-particle 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                              animation: 'gp-particle 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
                             }}
                           />
                         );
@@ -645,6 +725,63 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
             }}
           >
             <ChessPiece type={dragging.piece.type} color={dragging.piece.color} styleId={pieceStyle} />
+          </div>
+        )}
+
+        {/* Edit Shockwave Rings */}
+        {shockwaves.map((sw) => {
+          const p = sqCenterPct(sw.square);
+          return (
+            <div
+              key={sw.id}
+              className="pointer-events-none absolute z-30 rounded-full border-solid"
+              style={{
+                left: `${p.x}%`,
+                top: `${p.y}%`,
+                width: '18%',
+                height: '18%',
+                borderColor: sw.color,
+                boxShadow: `0 0 22px ${sw.color}`,
+                animation: 'gp-shockwave 660ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              }}
+            />
+          );
+        })}
+
+        {/* Dramatic Edit Screen Flash */}
+        {flash && (
+          <div
+            key={flash.id}
+            className="pointer-events-none absolute inset-0 z-30"
+            style={{
+              background: `radial-gradient(circle, ${flash.color} 0%, transparent 72%)`,
+              animation: 'gp-edit-flash 420ms ease-out forwards',
+            }}
+          />
+        )}
+
+        {/* Kinetic Edit Impact Stamp (BRILLIANT!! / CHECKMATE!) */}
+        {activeStamp && (
+          <div
+            key={activeStamp.id}
+            className="pointer-events-none absolute left-1/2 top-1/2 z-40 font-display font-extrabold text-3xl sm:text-5xl whitespace-nowrap uppercase anim-edit-stamp select-none"
+            style={{
+              color: activeStamp.color,
+              WebkitTextStroke: '3px #0e1116',
+              textShadow: `0 6px 0 #0e1116, 0 0 28px ${activeStamp.color}`,
+            }}
+          >
+            {activeStamp.text}
+          </div>
+        )}
+
+        {/* Floating Live Multiplayer Emote */}
+        {floatingEmote && (
+          <div
+            key={floatingEmote.key}
+            className="pointer-events-none absolute left-1/2 top-[38%] z-40 text-6xl drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)] anim-emote-float"
+          >
+            {floatingEmote.emoji}
           </div>
         )}
 

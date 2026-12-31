@@ -8,6 +8,7 @@ import {
   LineChart,
   Palette,
   Play,
+  Radio,
   Sparkles,
   Swords,
   Trophy,
@@ -152,6 +153,13 @@ export const HomePage: React.FC<HomePageProps> = ({
             >
               <Zap size={19} fill="currentColor" />
               1+0 Bullet Rush
+            </button>
+            <button
+              onClick={() => onNavigate('online')}
+              className="toon-btn toon-btn-cyan px-5 py-3.5 text-base"
+            >
+              <Radio size={19} />
+              Play Friend Online
             </button>
             <button
               onClick={() => onNavigate('openings')}

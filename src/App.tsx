@@ -4,17 +4,19 @@ import { Confetti } from './components/Confetti';
 import { useStore } from './store/useStore';
 import { HomePage } from './pages/HomePage';
 import { PlayPage } from './pages/PlayPage';
+import { OnlinePage } from './pages/OnlinePage';
 import { OpeningsPage } from './pages/OpeningsPage';
 import { BrillianciesPage } from './pages/BrillianciesPage';
 import { TacticsPage } from './pages/TacticsPage';
 import { VisionPage } from './pages/VisionPage';
 import { LessonsPage } from './pages/LessonsPage';
 import { ReviewPage } from './pages/ReviewPage';
-import type { PendingPlayLaunch, PendingReviewLaunch, RouteId } from './types/chess';
+import type { PendingPlayLaunch, PendingReviewLaunch, RouteId, SoundPackId } from './types/chess';
 
 const VALID_ROUTES: RouteId[] = [
   'home',
   'play',
+  'online',
   'openings',
   'brilliancies',
   'tactics',
@@ -23,10 +25,16 @@ const VALID_ROUTES: RouteId[] = [
   'review',
 ];
 
-function readHashRoute(): RouteId {
-  const h = window.location.hash.replace(/^#\/?/, '') as RouteId;
-  return VALID_ROUTES.includes(h) ? h : 'home';
+function parseHash(): { route: RouteId; roomCode: string | null } {
+  const raw = window.location.hash.replace(/^#\/?/, '');
+  const [pathPart, queryPart] = raw.split('?');
+  const route = VALID_ROUTES.includes(pathPart as RouteId) ? (pathPart as RouteId) : 'home';
+  const params = new URLSearchParams(queryPart || '');
+  const room = params.get('room');
+  return { route, roomCode: room ? room.toUpperCase() : null };
 }
+
+const SOUND_PACK_ORDER: SoundPackId[] = ['edit', 'wood', 'arcade'];
 
 export function App() {
   const {
@@ -41,14 +49,19 @@ export function App() {
     updateSettings,
   } = useStore();
 
-  const [route, setRoute] = useState<RouteId>(() => readHashRoute());
+  const [route, setRoute] = useState<RouteId>(() => parseHash().route);
+  const [pendingRoom, setPendingRoom] = useState<string | null>(() => parseHash().roomCode);
   const [pendingPlay, setPendingPlay] = useState<PendingPlayLaunch | null>(null);
   const [pendingReview, setPendingReview] = useState<PendingReviewLaunch | null>(null);
   const [confettiKey, setConfettiKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
-    const onHash = () => setRoute(readHashRoute());
+    const onHash = () => {
+      const parsed = parseHash();
+      setRoute(parsed.route);
+      if (parsed.roomCode) setPendingRoom(parsed.roomCode);
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -90,6 +103,12 @@ export function App() {
         onSelect={navigate}
         stats={stats}
         onToggleSound={() => updateSettings({ soundEnabled: !stats.settings.soundEnabled })}
+        onCycleSoundPack={() => {
+          const cur = stats.settings.soundPack || 'edit';
+          const nxt = SOUND_PACK_ORDER[(SOUND_PACK_ORDER.indexOf(cur) + 1) % SOUND_PACK_ORDER.length];
+          updateSettings({ soundPack: nxt });
+        }}
+        onToggleEditFx={() => updateSettings({ editFx: !stats.settings.editFx })}
         onToggleLight={() => updateSettings({ lightMode: !stats.settings.lightMode })}
       />
 
@@ -111,6 +130,16 @@ export function App() {
             onRecordGame={recordGame}
             onLaunchReview={launchReview}
             onUpdateSettings={updateSettings}
+            onCelebrate={celebrate}
+          />
+        )}
+        {route === 'online' && (
+          <OnlinePage
+            stats={stats}
+            initialRoomCode={pendingRoom}
+            onConsumeRoomCode={() => setPendingRoom(null)}
+            onRecordGame={recordGame}
+            onLaunchReview={launchReview}
             onCelebrate={celebrate}
           />
         )}

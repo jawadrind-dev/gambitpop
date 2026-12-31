@@ -257,6 +257,7 @@ export const TacticsPage: React.FC<TacticsPageProps> = ({
             themeId={stats.settings.boardTheme}
             pieceStyle={stats.settings.pieceStyle}
             showCoordinates={stats.settings.showCoordinates}
+            editFx={stats.settings.editFx}
             lastMove={lastMove}
             moveBadge={solved && lastMove ? { square: lastMove.to, type: 'brilliant' } : null}
             arrows={solved || calcRevealed ? puzzle.arrowsOnSolve || [] : []}

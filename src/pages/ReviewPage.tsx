@@ -234,6 +234,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
                   themeId={stats.settings.boardTheme}
                   pieceStyle={stats.settings.pieceStyle}
                   showCoordinates={stats.settings.showCoordinates}
+                  editFx={stats.settings.editFx}
                   lastMove={!retryMode && currentMove ? { from: currentMove.from, to: currentMove.to } : null}
                   moveBadge={
                     !retryMode && currentMove
