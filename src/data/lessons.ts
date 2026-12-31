@@ -1,0 +1,275 @@
+import type { Lesson } from '../types/chess';
+
+export const LESSONS: Lesson[] = [
+  {
+    id: 'speed-chess',
+    title: 'Speed Chess & Time Sense',
+    category: 'speed',
+    duration: '5 min',
+    difficulty: 1,
+    accent: '#ffaa2b',
+    icon: 'zap',
+    summary: 'Play fast without hanging pieces! Master premoves, safe setups, and practical bullet habits.',
+    steps: [
+      {
+        title: 'Rule #1: Don’t Burn 40 Seconds on Move 4',
+        fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+        body: 'In 1+0 bullet and 3+0 blitz, the clock is a piece! Pick one aggressive comfort setup per color (like the Italian/London or Caro-Kann) so your first 6–8 moves take under 5 seconds total.',
+        bulletPoints: [
+          'Keep developing toward the center — knight, bishop, castle.',
+          'Save deep thinking for when pieces actually touch or tension spikes.',
+          'Use premoves ONLY on forced recaptures or safe castles!',
+        ],
+        arrows: [
+          { from: 'e2', to: 'e4', color: 'green' },
+          { from: 'g1', to: 'f3', color: 'amber' },
+          { from: 'f1', to: 'c4', color: 'cyan' },
+        ],
+      },
+      {
+        title: 'Rule #2: Pose Practical Problems!',
+        fen: 'r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6',
+        body: 'In speed chess, a slightly risky forcing move beats a slow passive move! Threats steal your opponent’s clock time and force mistakes.',
+        bulletPoints: [
+          'Every check and capture shrinks their legal moves.',
+          'Attacking f7, pins, and open files multiply blunders under 30 seconds.',
+        ],
+        exercise: {
+          prompt: 'Find the lightning-fast blitz sacrifice that forces Black’s king to run!',
+          acceptedSans: ['Nxf7'],
+          successMsg: 'BOOM! Nxf7! wins enormous practical chances and burns your opponent’s clock!',
+          hint: 'Look at the square attacked by BOTH your knight and bishop.',
+        },
+      },
+      {
+        title: 'Rule #3: Flag Armor & Safe King',
+        fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',
+        body: 'Always make loft (h3/g3 or h6/g6) before a time scramble! Half of all blitz losses are accidental back-rank checkmates with 12 seconds left.',
+        exercise: {
+          prompt: 'Punish Black for forgetting loft in a time scramble!',
+          acceptedSans: ['Rd8#'],
+          successMsg: 'Checkmate! Never forget loft during speed chess!',
+          hint: 'Slide the rook all the way to the 8th rank!',
+        },
+      },
+    ],
+  },
+  {
+    id: 'aggressive-attack',
+    title: 'Aggressive Chess & Initiative',
+    category: 'attack',
+    duration: '6 min',
+    difficulty: 2,
+    accent: '#f04b4b',
+    icon: 'flame',
+    summary: 'How Morphy, Tal, and Kasparov launch unstoppable attacks: tempo, open files, and brave sacrifices.',
+    steps: [
+      {
+        title: 'Bring the Whole Army!',
+        fen: 'r3kb1r/ppp2ppp/2n5/3q4/3P4/2N2N2/PP3PPP/R1BQ1RK1 w kq - 0 10',
+        body: 'Most failed attacks happen because players rush with just a queen and one knight! Attacking wins when every piece joins the party with tempo.',
+        bulletPoints: [
+          'Develop knights and bishops toward the center first.',
+          'Castle to activate your rook onto the open e-file!',
+          'Count attackers vs defenders around the enemy king.',
+        ],
+        arrows: [
+          { from: 'f1', to: 'e1', color: 'cyan' },
+          { from: 'c1', to: 'f4', color: 'green' },
+        ],
+      },
+      {
+        title: 'Open Files Toward the King',
+        fen: 'r1bq1rk1/pp1n1ppp/2n1p3/3pP3/3P4/3B1N2/PP3PPP/RNBQ1RK1 w - - 0 1',
+        body: 'If you have more attackers aimed at the kingside than Black has defenders, break the pawn shield! The classic Greek Gift Bxh7+ tears open the king instantly.',
+        exercise: {
+          prompt: 'Crack Black’s pawn shield wide open right now!',
+          acceptedSans: ['Bxh7+'],
+          successMsg: 'YES!! Bxh7+ Kxh7 Ng5+ Qh5 is one of chess’s most devastating attacks!',
+          hint: 'Sacrifice your light-squared bishop on h7!',
+        },
+      },
+      {
+        title: 'Tempo Beats Greed',
+        fen: '4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 2 16',
+        body: 'Never stop to grab a harmless pawn on the edge of the board when your opponent’s king is stranded in the middle. Keep checking, keep deflecting, keep hunting!',
+        exercise: {
+          prompt: 'Find the fearless sacrifice that finishes Black in 2 moves!',
+          acceptedSans: ['Qb8+'],
+          successMsg: 'Pure Morphy!! Deflection opens d8 for instant checkmate!',
+          hint: 'Force the d7 knight to abandon the d8 square.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'cct-calculation',
+    title: 'How to Calculate: The CCT Method',
+    category: 'calculation',
+    duration: '6 min',
+    difficulty: 2,
+    accent: '#26c6da',
+    icon: 'brain',
+    summary: 'Stop guessing! Build grandmaster calculation vision using Checks, Captures, and Threats.',
+    steps: [
+      {
+        title: 'Always Scan in Order: C → C → T',
+        fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 2 3',
+        body: 'Grandmasters don’t calculate 50 random moves. Every single turn they scan forcing candidate moves in strict order:\n1. Checks (most forcing!)\n2. Captures (changes material immediately!)\n3. Threats (mate, fork, pin, skewer!)',
+        bulletPoints: [
+          'Forcing moves slash your opponent’s options down to 1 or 2 replies.',
+          'Always check YOUR OPPONENT’s CCT right after your move too!',
+        ],
+        arrows: [{ from: 'f3', to: 'f7', color: 'red' }, { from: 'c4', to: 'f7', color: 'amber' }],
+      },
+      {
+        title: 'Look for the Intermediate Move (Check First!)',
+        fen: 'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5',
+        body: 'Before assuming a pin stops you, calculate whether a forcing check or mate threat breaks the pin! That is the secret behind Légal’s Mate.',
+        exercise: {
+          prompt: 'Black pinned your knight to your queen. Calculate CCT and capture boldly!',
+          acceptedSans: ['Nxe5'],
+          successMsg: 'Nxe5!! If Black grabs your queen, Bxf7+ Ke7 Nd5# is checkmate!',
+          hint: 'Which knight capture unleashes Bxf7+ and Nd5#?',
+        },
+      },
+      {
+        title: 'Stop Dropping Pieces: Opponent’s CCT',
+        fen: 'r1b1kbnr/ppppqppp/2n5/4P3/5B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 3 4',
+        body: 'Never rush a natural developing move like Bf4 without asking: "Does my opponent now have a check or fork?" Here, Black’s queen leaps straight onto b4!',
+        exercise: {
+          prompt: 'Play the CCT check that punishes White immediately!',
+          acceptedSans: ['Qb4+'],
+          successMsg: 'Triple fork!! Checking first wins tempo AND threatens b2 and f4!',
+          hint: 'Scan every legal queen check for Black!',
+        },
+      },
+    ],
+  },
+  {
+    id: 'opening-principles',
+    title: 'Opening Principles & Gambits',
+    category: 'openings',
+    duration: '5 min',
+    difficulty: 1,
+    accent: '#a76dff',
+    icon: 'book',
+    summary: 'Three golden opening rules — and when it’s AWESOME to break them with a gambit!',
+    steps: [
+      {
+        title: 'The 3 Golden Laws',
+        fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 4',
+        body: 'You don’t need to memorize 30 moves to play like a boss! Follow the Golden Trio every game:',
+        bulletPoints: [
+          '1. Stake a claim in the center (e4/d4/e5/d5).',
+          '2. Develop Knights & Bishops fast (don’t move the same piece twice without a reason!).',
+          '3. Castle your king early to safety and connect rooks.',
+        ],
+        highlights: [
+          { square: 'e4', color: 'green' },
+          { square: 'd4', color: 'green' },
+          { square: 'e5', color: 'green' },
+          { square: 'd5', color: 'green' },
+        ],
+      },
+      {
+        title: 'When Should You Play a Gambit?',
+        fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R b KQkq - 0 4',
+        body: 'A gambit trades 1 pawn for 2–3 tempos of development, open files, and attacking initiative. Notice the rule of thumb: **3 tempos ≈ 1 pawn**!',
+        bulletPoints: [
+          'Evans Gambit (b4), King’s Gambit (f4), Smith-Morra (c3), Danish (d4+c3).',
+          'After gambiting, NEVER play slow passive moves — charge forward!',
+        ],
+        arrows: [{ from: 'c2', to: 'c3', color: 'cyan' }, { from: 'd2', to: 'd4', color: 'green' }],
+      },
+      {
+        title: 'Crush Rule-Breakers!',
+        fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3',
+        body: 'When your opponent breaks opening rules with early queen raids, stay calm: guard mate, develop with tempo, and chase their queen across the board!',
+        exercise: {
+          prompt: 'Stop mate AND win a tempo against White’s greedy queen!',
+          acceptedSans: ['g6'],
+          successMsg: 'Clean! g6 stops Qxf7# and chases the queen straight away.',
+          hint: 'Attack the queen while blocking the h5-f7 path.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'visualization-guide',
+    title: 'How to Visualize in Your Head',
+    category: 'visualization',
+    duration: '5 min',
+    difficulty: 2,
+    accent: '#81b64c',
+    icon: 'eye',
+    summary: 'Train your mind’s eye to hold 3-move variations clearly without touching the pieces.',
+    steps: [
+      {
+        title: 'Chunk the Board into 4 Quadrants',
+        fen: '4k3/8/8/8/8/8/8/4K3 w - - 0 1',
+        body: 'Nobody visualizes 64 blank squares at once! Split the board mentally into 4 colored corners: a1-d4 (dark corner a1), e1-h4, a5-d8, e5-h8. Learn anchor diagonals (a1-h8 is ALL dark squares; h1-a8 is ALL light!).',
+        highlights: [
+          { square: 'a1', color: 'violet' },
+          { square: 'd4', color: 'violet' },
+          { square: 'e5', color: 'cyan' },
+          { square: 'h8', color: 'cyan' },
+        ],
+      },
+      {
+        title: 'Track ONLY the Moving Pieces',
+        fen: 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7',
+        body: 'Don’t redraw the entire board after every imaginary move! Keep the static pieces frozen and update just a tiny mental note: “White Knight on g5, Black pawn gone from f7.”',
+        bulletPoints: [
+          'Practice in our Vision Gym (Phantom Blindfold mode) for 5 minutes daily.',
+          'Practice Square Colors until you know d4 (light) vs e4 (dark) instantly!',
+        ],
+      },
+      {
+        title: 'Quick Mental Geometry Test',
+        fen: 'r1b1kb1r/pppp1ppp/2n2n2/4p3/2B1P1P1/5Q2/PPPP1P1P/RNB1K1NR b KQkq - 0 5',
+        body: 'Imagine your c6 knight jumping to d4 — what two squares does it hit at once? Always check diagonals and L-shapes BEFORE lifting a piece!',
+        exercise: {
+          prompt: 'Play that knight jump!',
+          acceptedSans: ['Nd4'],
+          successMsg: 'Your mental board just leveled up! Nd4 forks Queen (f3) and c2!',
+          hint: 'One file right, two ranks down from c6.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'checkmate-patterns',
+    title: 'Must-Know Checkmate Patterns',
+    category: 'checkmates',
+    duration: '6 min',
+    difficulty: 1,
+    accent: '#ff6aa8',
+    icon: 'crown',
+    summary: 'Recognize Arabian, Smothered, Back-Rank, and Opera mates in under 0.5 seconds!',
+    steps: [
+      {
+        title: 'The Arabian Mate (Rook + Knight)',
+        fen: '7k/R7/5N2/8/8/8/8/6K1 w - - 0 1',
+        body: 'The Knight on f6 sits two squares diagonally from the corner king — sealing g8 and guarding h7! Your Rook glides straight in for instant mate.',
+        exercise: {
+          prompt: 'Deliver the Arabian Mate in 1 move!',
+          acceptedSans: ['Rh7#'],
+          successMsg: 'Snap! You’ll spot this geometry instantly in real games now!',
+          hint: 'Bring the rook to the 7th rank beside the king.',
+        },
+      },
+      {
+        title: 'The Smothered Mate (Queen Sac!)',
+        fen: '5r1k/6pp/7N/8/8/1Q6/5PPP/6K1 w - - 0 1',
+        body: 'The prettiest mate in chess! Sacrifice your queen on g8 so Black’s rook blocks the king’s last escape square — then leap in with the knight!',
+        exercise: {
+          prompt: 'Unleash the Queen Sacrifice to force Smothered Mate!',
+          acceptedSans: ['Qg8+'],
+          successMsg: 'Qg8+!! Rxg8 Nf7# — unforgettable smothered mate!',
+          hint: 'Check on g8 so the rook has to block its own king.',
+        },
+      },
+    ],
+  },
+];
